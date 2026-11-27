@@ -56,6 +56,25 @@ int main() {
     std::printf("graph recall@10 = %.3f\n", recall);
     CHECK(recall >= 0.95);
 
+    // Every node must be reachable and respect the link limit.
+    const GraphStats st = graph.stats();
+    CHECK(st.nodes == store.size());
+    CHECK(st.reachable == store.size());
+    CHECK(st.max_degree <= 2 * 16);
+    CHECK(st.min_degree >= 1);
+
+    // More candidates never hurts much and ef >= k is enforced.
+    CHECK(graph.search(queries.row(0), k, 1).size() == k);
+
+    // Same insert order gives the same graph.
+    HnswIndex again(store, {16, 100});
+    again.build();
+    for (size_t q = 0; q < 10; ++q) {
+        const auto a = graph.search(queries.row(q), k, 40);
+        const auto b = again.search(queries.row(q), k, 40);
+        for (size_t j = 0; j < k; ++j) CHECK(a[j].id == b[j].id);
+    }
+
     // A base vector finds itself.
     CHECK(graph.search(base.row(42), 1, 50)[0].id == 42);
 

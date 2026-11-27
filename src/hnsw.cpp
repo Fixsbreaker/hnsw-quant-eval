@@ -157,4 +157,40 @@ std::vector<Neighbor> HnswIndex::search(const float* query, size_t k, size_t ef)
 
 size_t HnswIndex::memory_bytes() const { return links0_.size() * sizeof(uint32_t); }
 
+GraphStats HnswIndex::stats() const {
+    GraphStats st;
+    if (entry_ == kNone) return st;
+    const size_t cap = capacity();
+    std::vector<uint8_t> has_in(cap, 0);
+    size_t edges = 0;
+    st.min_degree = SIZE_MAX;
+    for (uint32_t id = 0; id < cap; ++id) {
+        if (!contains(id)) continue;
+        const uint32_t* l = links(id);
+        ++st.nodes;
+        edges += l[0];
+        st.min_degree = std::min<size_t>(st.min_degree, l[0]);
+        st.max_degree = std::max<size_t>(st.max_degree, l[0]);
+        for (uint32_t i = 1; i <= l[0]; ++i) has_in[l[i]] = 1;
+    }
+    st.avg_degree = double(edges) / double(st.nodes);
+    for (uint32_t id = 0; id < cap; ++id)
+        if (contains(id) && !has_in[id]) ++st.no_in_links;
+
+    // Breadth-first search from the entry point.
+    std::vector<uint8_t> seen(cap, 0);
+    std::vector<uint32_t> queue{entry_};
+    seen[entry_] = 1;
+    for (size_t head = 0; head < queue.size(); ++head) {
+        const uint32_t* l = links(queue[head]);
+        for (uint32_t i = 1; i <= l[0]; ++i)
+            if (!seen[l[i]]) {
+                seen[l[i]] = 1;
+                queue.push_back(l[i]);
+            }
+    }
+    st.reachable = queue.size();
+    return st;
+}
+
 }  // namespace hqe

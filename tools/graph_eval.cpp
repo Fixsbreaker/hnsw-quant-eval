@@ -109,6 +109,12 @@ int main(int argc, char** argv) {
         std::printf("build: %.2f s, links %.1f MB, %.0f distances per insert\n", build_sec,
                     graph.memory_bytes() / 1e6, double(graph.distance_count()) / store.size());
 
+        const hqe::GraphStats st = graph.stats();
+        std::printf("graph: %zu nodes, degree min/avg/max %zu/%.1f/%zu, reachable %zu (%.2f%%), "
+                    "without incoming links %zu\n",
+                    st.nodes, st.min_degree, st.avg_degree, st.max_degree, st.reachable,
+                    100.0 * st.reachable / st.nodes, st.no_in_links);
+
         std::FILE* csv = opt.csv.empty() ? nullptr : std::fopen(opt.csv.c_str(), "w");
         if (csv)
             std::fprintf(csv, "base,M,efc,ef,recall1,recall10,qps,distances,build_s\n");
