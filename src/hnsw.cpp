@@ -1,6 +1,7 @@
 #include "hqe/hnsw.h"
 
 #include <algorithm>
+#include <cmath>
 #include <queue>
 #include <stdexcept>
 
@@ -47,17 +48,59 @@ Visited& visited() {
 }  // namespace
 
 HnswIndex::HnswIndex(const VectorStore& store, HnswParams params)
-    : store_(store), params_(params), max_links0_(2 * params.M) {
+    : store_(store),
+      params_(params),
+      max_links0_(2 * params.M),
+      level_mult_(1.0 / std::log(double(std::max<size_t>(params.M, 2)))),
+      rng_(params.seed) {
     if (params_.M < 2) throw std::invalid_argument("M must be at least 2");
     if (params_.ef_construction < params_.M)
         throw std::invalid_argument("ef_construction must be at least M");
+}
+
+// Level of a new node: P(level >= l) = M^-l, so each layer has about M times
+// fewer nodes than the one below.
+int HnswIndex::random_level() {
+    std::uniform_real_distribution<double> uni(0.0, 1.0);
+    double u = uni(rng_);
+    if (u <= 0.0) u = 1e-300;
+    return std::min(int(-std::log(u) * level_mult_), 60);
+}
+
+void HnswIndex::reserve(size_t n) {
+    if (levels_.size() >= n) return;
+    links0_.resize(n * (max_links0_ + 1), 0);
+    upper_.resize(n);
+    levels_.resize(n, -1);
+}
+
+uint32_t HnswIndex::greedy_search(const float* q, uint32_t entry, int level) const {
+    uint32_t cur = entry;
+    float best = dist(q, cur);
+    uint64_t computed = 1;
+    for (bool moved = true; moved;) {
+        moved = false;
+        const uint32_t* l = links(cur, level);
+        for (uint32_t i = 1; i <= l[0]; ++i) {
+            const float d = dist(q, l[i]);
+            ++computed;
+            if (d < best) {
+                best = d;
+                cur = l[i];
+                moved = true;
+            }
+        }
+    }
+    distances_.fetch_add(computed, std::memory_order_relaxed);
+    return cur;
 }
 
 float HnswIndex::dist(const float* q, uint32_t id) const {
     return l2_sqr(q, store_.get(id), store_.dim());
 }
 
-std::vector<Neighbor> HnswIndex::search_layer(const float* q, uint32_t entry, size_t ef) const {
+std::vector<Neighbor> HnswIndex::search_layer(const float* q, uint32_t entry, size_t ef,
+                                              int level) const {
     Visited& vis = visited();
     vis.start(store_.size());
     uint64_t computed = 1;
@@ -74,7 +117,7 @@ std::vector<Neighbor> HnswIndex::search_layer(const float* q, uint32_t entry, si
         if (best.size() >= ef && c.dist > best.top().dist) break;
         candidates.pop();
 
-        const uint32_t* l = links(c.id);
+        const uint32_t* l = links(c.id, level);
         for (uint32_t i = 1; i <= l[0]; ++i) {
             const uint32_t nb = l[i];
             if (vis.test_and_set(nb)) continue;
@@ -104,13 +147,14 @@ std::vector<uint32_t> HnswIndex::select_neighbors(const std::vector<Neighbor>& s
     return out;
 }
 
-void HnswIndex::connect(uint32_t from, uint32_t to) {
-    uint32_t* l = links(from);
-    if (l[0] < max_links0_) {
+void HnswIndex::connect(uint32_t from, uint32_t to, int level) {
+    const size_t limit = max_links(level);
+    uint32_t* l = links(from, level);
+    if (l[0] < limit) {
         l[++l[0]] = to;
         return;
     }
-    // Full: keep the best max_links0_ of the old links plus the new one.
+    // Full: keep the best `limit` of the old links plus the new one.
     const float* base = store_.get(from);
     std::vector<Neighbor> cand;
     cand.reserve(l[0] + 1);
@@ -118,55 +162,79 @@ void HnswIndex::connect(uint32_t from, uint32_t to) {
     cand.push_back({to, dist(base, to)});
     distances_.fetch_add(cand.size(), std::memory_order_relaxed);
     std::sort(cand.begin(), cand.end(), Closer());
-    const std::vector<uint32_t> keep = select_neighbors(cand, max_links0_);
+    const std::vector<uint32_t> keep = select_neighbors(cand, limit);
     l[0] = static_cast<uint32_t>(keep.size());
     std::copy(keep.begin(), keep.end(), l + 1);
 }
 
 void HnswIndex::add(uint32_t id) {
     if (id >= store_.size()) throw std::out_of_range("id is not in the store");
-    const size_t need = (size_t(id) + 1) * (max_links0_ + 1);
-    if (links0_.size() < need) links0_.resize(std::max(need, store_.size() * (max_links0_ + 1)), 0);
-    if (links(id)[0] != 0 || id == entry_) throw std::invalid_argument("id already added");
+    reserve(store_.size());
+    if (contains(id)) throw std::invalid_argument("id already added");
 
+    const int level = random_level();
+    levels_[id] = static_cast<int8_t>(level);
+    if (level > 0) upper_[id].assign(size_t(level) * (params_.M + 1), 0);
+    ++count_;
     if (entry_ == kNone) {
         entry_ = id;
-        count_ = 1;
+        max_level_ = level;
         return;
     }
+
     const float* q = store_.get(id);
-    const std::vector<Neighbor> found = search_layer(q, entry_, params_.ef_construction);
-    const std::vector<uint32_t> chosen = select_neighbors(found, params_.M);
-    uint32_t* l = links(id);
-    l[0] = static_cast<uint32_t>(chosen.size());
-    std::copy(chosen.begin(), chosen.end(), l + 1);
-    for (uint32_t n : chosen) connect(n, id);
-    ++count_;
+    // Above the node's own level only the closest point matters.
+    uint32_t ep = entry_;
+    for (int l = max_level_; l > level; --l) ep = greedy_search(q, ep, l);
+
+    for (int l = std::min(level, max_level_); l >= 0; --l) {
+        const std::vector<Neighbor> found = search_layer(q, ep, params_.ef_construction, l);
+        const std::vector<uint32_t> chosen = select_neighbors(found, params_.M);
+        uint32_t* own = links(id, l);
+        own[0] = static_cast<uint32_t>(chosen.size());
+        std::copy(chosen.begin(), chosen.end(), own + 1);
+        for (uint32_t n : chosen) connect(n, id, l);
+        ep = found.front().id;
+    }
+    if (level > max_level_) {
+        entry_ = id;
+        max_level_ = level;
+    }
 }
 
 void HnswIndex::build() {
+    reserve(store_.size());
     for (uint32_t i = 0; i < store_.size(); ++i) add(i);
 }
 
 std::vector<Neighbor> HnswIndex::search(const float* query, size_t k, size_t ef) const {
     if (entry_ == kNone || k == 0) return {};
-    std::vector<Neighbor> out = search_layer(query, entry_, std::max(ef, k));
+    uint32_t ep = entry_;
+    for (int l = max_level_; l > 0; --l) ep = greedy_search(query, ep, l);
+    std::vector<Neighbor> out = search_layer(query, ep, std::max(ef, k), 0);
     if (out.size() > k) out.resize(k);
     return out;
 }
 
-size_t HnswIndex::memory_bytes() const { return links0_.size() * sizeof(uint32_t); }
+size_t HnswIndex::memory_bytes() const {
+    size_t bytes = links0_.size() * sizeof(uint32_t) + levels_.size() * sizeof(int8_t);
+    for (const auto& u : upper_) bytes += u.capacity() * sizeof(uint32_t) + sizeof(u);
+    return bytes;
+}
 
 GraphStats HnswIndex::stats() const {
     GraphStats st;
     if (entry_ == kNone) return st;
-    const size_t cap = capacity();
+    const size_t cap = levels_.size();
+    st.max_level = max_level_;
+    st.nodes_per_level.assign(size_t(max_level_) + 1, 0);
     std::vector<uint8_t> has_in(cap, 0);
     size_t edges = 0;
     st.min_degree = SIZE_MAX;
     for (uint32_t id = 0; id < cap; ++id) {
         if (!contains(id)) continue;
-        const uint32_t* l = links(id);
+        for (int l = 0; l <= levels_[id]; ++l) ++st.nodes_per_level[size_t(l)];
+        const uint32_t* l = links(id, 0);
         ++st.nodes;
         edges += l[0];
         st.min_degree = std::min<size_t>(st.min_degree, l[0]);
@@ -182,7 +250,7 @@ GraphStats HnswIndex::stats() const {
     std::vector<uint32_t> queue{entry_};
     seen[entry_] = 1;
     for (size_t head = 0; head < queue.size(); ++head) {
-        const uint32_t* l = links(queue[head]);
+        const uint32_t* l = links(queue[head], 0);
         for (uint32_t i = 1; i <= l[0]; ++i)
             if (!seen[l[i]]) {
                 seen[l[i]] = 1;

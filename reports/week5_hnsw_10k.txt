@@ -1,0 +1,11 @@
+base 10000, queries 10000, M 16, efConstruction 200
+build: 1.51 s, links 1.6 MB, 1225 distances per insert
+graph: 10000 nodes, degree min/avg/max 16/24.8/32, reachable 10000 (100.00%), without incoming links 0
+layers: L0=10000 L1=598 L2=38 L3=5 L4=1
+    ef  recall@1 recall@10  queries/s   dist/query   vs brute
+    10    0.8993    0.8617      41019          259      38.6x
+    20    0.9566    0.9344      28476          355      28.2x
+    40    0.9786    0.9723      18383          515      19.4x
+    80    0.9856    0.9850      11682          772      13.0x
+   160    0.9867    0.9881       7213         1162       8.6x
+   320    0.9871    0.9886       4378         1729       5.8x

@@ -114,6 +114,10 @@ int main(int argc, char** argv) {
                     "without incoming links %zu\n",
                     st.nodes, st.min_degree, st.avg_degree, st.max_degree, st.reachable,
                     100.0 * st.reachable / st.nodes, st.no_in_links);
+        std::printf("layers:");
+        for (size_t l = 0; l < st.nodes_per_level.size(); ++l)
+            std::printf(" L%zu=%zu", l, st.nodes_per_level[l]);
+        std::printf("\n");
 
         std::FILE* csv = opt.csv.empty() ? nullptr : std::fopen(opt.csv.c_str(), "w");
         if (csv)

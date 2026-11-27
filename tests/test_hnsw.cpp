@@ -63,6 +63,13 @@ int main() {
     CHECK(st.max_degree <= 2 * 16);
     CHECK(st.min_degree >= 1);
 
+    // Layers: each one is smaller than the one below, about M times.
+    CHECK(st.max_level >= 1 && graph.max_level() == st.max_level);
+    CHECK(st.nodes_per_level[0] == store.size());
+    for (size_t l = 1; l < st.nodes_per_level.size(); ++l)
+        CHECK(st.nodes_per_level[l] < st.nodes_per_level[l - 1]);
+    CHECK(st.nodes_per_level[1] > store.size() / 40 && st.nodes_per_level[1] < store.size() / 8);
+
     // More candidates never hurts much and ef >= k is enforced.
     CHECK(graph.search(queries.row(0), k, 1).size() == k);
 
