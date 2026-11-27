@@ -1,0 +1,64 @@
+#include <random>
+#include <vector>
+
+#include "check.h"
+#include "hqe/brute_force.h"
+#include "hqe/hnsw.h"
+#include "hqe/metrics.h"
+
+using namespace hqe;
+
+static Matrix<float> random_matrix(size_t rows, size_t dim, std::mt19937& rng) {
+    std::uniform_real_distribution<float> uni(0.0f, 1.0f);
+    Matrix<float> m;
+    m.rows = rows;
+    m.dim = dim;
+    for (size_t i = 0; i < rows * dim; ++i) m.data.push_back(uni(rng));
+    return m;
+}
+
+static Matrix<int32_t> to_ids(const std::vector<std::vector<Neighbor>>& res, size_t k) {
+    Matrix<int32_t> m;
+    m.rows = res.size();
+    m.dim = k;
+    m.data.assign(m.rows * k, -1);
+    for (size_t q = 0; q < res.size(); ++q)
+        for (size_t j = 0; j < res[q].size() && j < k; ++j) m.row(q)[j] = int32_t(res[q][j].id);
+    return m;
+}
+
+int main() {
+    std::mt19937 rng(1);
+    const Matrix<float> base = random_matrix(3000, 24, rng);
+    const Matrix<float> queries = random_matrix(100, 24, rng);
+    VectorStore store = VectorStore::from_matrix(base);
+    const size_t k = 10;
+
+    BruteForceIndex bf(store);
+    const Matrix<int32_t> gt = bf.search_batch(queries, k, 1);
+
+    // Empty index answers nothing.
+    HnswIndex graph(store, {16, 100});
+    CHECK(graph.search(queries.row(0), k, 50).empty());
+
+    graph.build();
+    CHECK(graph.size() == store.size());
+    CHECK_THROWS(graph.add(0));
+    CHECK_THROWS(graph.add(uint32_t(store.size())));
+
+    std::vector<std::vector<Neighbor>> res;
+    for (size_t q = 0; q < queries.rows; ++q) {
+        res.push_back(graph.search(queries.row(q), k, 100));
+        CHECK(res.back().size() == k);
+        for (size_t j = 1; j < k; ++j) CHECK(res.back()[j - 1].dist <= res.back()[j].dist);
+    }
+    const double recall = recall_at_k(to_ids(res, k), gt, k);
+    std::printf("graph recall@10 = %.3f\n", recall);
+    CHECK(recall >= 0.95);
+
+    // A base vector finds itself.
+    CHECK(graph.search(base.row(42), 1, 50)[0].id == 42);
+
+    std::puts("test_hnsw: ok");
+    return 0;
+}
