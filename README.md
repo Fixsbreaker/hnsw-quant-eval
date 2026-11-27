@@ -53,3 +53,83 @@ ground truth may pick a different id than ours. Recall by id counts that as a
 miss. Recall with ties (`recall_at_k_ties`, same rule as ann-benchmarks) counts
 a returned vector as a hit when it is not farther than the k-th true neighbour,
 and on the full base it is 1.0, so brute force is exact.
+
+## Graph index (HNSW)
+
+Own implementation of HNSW (Malkov & Yashunin): layers with random levels
+(P(level >= l) = M^-l), greedy descent on the upper layers, search with a
+candidate list of size `ef` on the bottom layer, and the neighbour selection
+heuristic (algorithm 4 of the paper). Distances are the scalar L2 for now.
+
+```bash
+# build on the first 10k / 100k SIFT vectors and measure recall for several ef
+./build/graph_eval --base 10000
+./build/graph_eval --base 100000 --M 16 --efc 200 --ef 10,20,40,80,160
+
+# simple neighbour selection (keep the M closest) for comparison
+./build/graph_eval --base 100000 --heuristic 0
+
+# grid over M and efConstruction, one CSV
+./scripts/sweep_graph.sh 100000
+```
+
+For a subset of the base the exact answers come from
+`data/sift/gt_base<N>_k100.ivecs` (made by `bf_eval --base N`). Recall is the
+tie-aware recall@10. Every number below comes from the files in `reports/`.
+
+### Results (Apple M1 Pro, 1 thread, M = 16, efConstruction = 200, 10 000 queries)
+
+| Version | Base | Reachable nodes | recall@10, ef = 40 | recall@10, ef = 80 | recall@10, ef = 320 |
+|---|---|---|---|---|---|
+| One layer, simple selection | 10 000 | 100% | 0.9261 | 0.9758 | 0.9996 |
+| Layers, simple selection | 10 000 | 100% | 0.9723 | 0.9850 | 0.9886 |
+| Layers, heuristic | 10 000 | 100% | 0.9923 | 0.9988 | 1.0000 |
+| Layers, simple selection | 100 000 | 45.7% | 0.9364 | 0.9751 | 0.9949 |
+| Layers, heuristic | 100 000 | 100% | 0.9709 | 0.9934 | 0.9999 |
+
+Keeping only the M closest neighbours breaks the graph on clustered data such
+as SIFT: on 100k vectors less than half of the bottom layer is reachable from
+the entry point, and on 10k recall stops near 0.989 however large `ef` is. The
+heuristic keeps the graph connected and fixes both.
+
+### Parameters (100 000 vectors, heuristic, `scripts/sweep_graph.sh`)
+
+| M | efConstruction | Build, s | Links, MB | recall@10, ef = 40 | recall@10, ef = 80 | Smallest ef with recall@10 >= 0.99 |
+|---|---|---|---|---|---|---|
+| 8 | 100 | 15.8 | 9.8 | 0.9109 | 0.9666 | 320 |
+| 8 | 200 | 27.7 | 9.8 | 0.9174 | 0.9713 | 160 |
+| 8 | 400 | 47.2 | 9.8 | 0.9183 | 0.9719 | 160 |
+| 16 | 100 | 24.0 | 16.2 | 0.9613 | 0.9880 | 160 |
+| 16 | 200 | 42.8 | 16.2 | 0.9709 | 0.9934 | 80 |
+| 16 | 400 | 73.6 | 16.2 | 0.9728 | 0.9940 | 80 |
+| 32 | 100 | 30.7 | 28.9 | 0.9739 | 0.9938 | 80 |
+| 32 | 200 | 51.3 | 28.9 | 0.9831 | 0.9969 | 80 |
+| 32 | 400 | 90.5 | 28.9 | 0.9868 | 0.9979 | 80 |
+
+M = 16, efConstruction = 200 is the default: going to efConstruction = 400
+almost does not change recall but doubles the build time, and M = 32 costs
+1.8x the link memory. Build times and queries/s of this sweep were measured
+while other jobs were running on the machine, so they are rough; recall and
+distance counts do not depend on load.
+
+Files: `reports/week4_single_layer_10k.txt`, `reports/week5_hnsw_{10k,100k}.txt`,
+`reports/week6_heuristic_{10k,100k}.txt`, `reports/week6_sweep_100k.txt`,
+`reports/sweep_M_efc_100000.csv` and the CSV next to each.
+
+## Layout
+
+```
+include/hqe/   public headers
+  io.h            fvecs / ivecs / bvecs readers and writers
+  dataset.h       SIFT1M loader
+  vector_store.h  aligned in-memory vector storage
+  distance.h      distance functions
+  brute_force.h   exact k-NN search
+  metrics.h       recall@k
+  hnsw.h          HNSW graph index
+src/           implementation
+tools/         command line programs (sift_info, bf_eval, graph_eval)
+tests/         unit tests (ctest)
+scripts/       dataset download, parameter sweep
+reports/       saved outputs of the measurements
+```

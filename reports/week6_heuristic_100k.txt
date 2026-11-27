@@ -1,0 +1,11 @@
+base 100000, queries 10000, M 16, efConstruction 200, heuristic neighbour selection
+build: 37.02 s, links 16.1 MB, 2501 distances per insert
+graph: 100000 nodes, degree min/avg/max 1/19.8/32, reachable 100000 (100.00%), without incoming links 0
+layers: L0=100000 L1=6210 L2=354 L3=28 L4=1
+    ef  recall@1 recall@10  queries/s   dist/query   vs brute
+    10    0.8723    0.7933      21106          310     322.6x
+    20    0.9529    0.9070      13947          452     221.1x
+    40    0.9863    0.9709       8452          713     140.2x
+    80    0.9973    0.9934       4850         1183      84.5x
+   160    0.9996    0.9989       2845         1984      50.4x
+   320    1.0000    0.9999       1606         3298      30.3x

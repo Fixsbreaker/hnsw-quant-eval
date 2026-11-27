@@ -1,0 +1,109 @@
+== M=8 efConstruction=100
+base 100000, queries 10000, M 8, efConstruction 100, heuristic neighbour selection
+build: 15.83 s, links 9.8 MB, 1076 distances per insert
+graph: 100000 nodes, degree min/avg/max 1/11.5/16, reachable 99996 (100.00%), without incoming links 4
+layers: L0=100000 L1=12564 L2=1496 L3=165 L4=28 L5=3
+    ef  recall@1 recall@10  queries/s   dist/query   vs brute
+    10    0.7565    0.6737      31547          209     477.9x
+    20    0.8734    0.8123      20092          298     335.4x
+    40    0.9446    0.9109      11836          457     218.8x
+    80    0.9790    0.9666       6691          750     133.3x
+   160    0.9924    0.9891       3489         1275      78.4x
+   320    0.9960    0.9953       2274         2181      45.8x
+== M=8 efConstruction=200
+base 100000, queries 10000, M 8, efConstruction 200, heuristic neighbour selection
+build: 27.72 s, links 9.8 MB, 1698 distances per insert
+graph: 100000 nodes, degree min/avg/max 2/11.8/16, reachable 100000 (100.00%), without incoming links 0
+layers: L0=100000 L1=12564 L2=1496 L3=165 L4=28 L5=3
+    ef  recall@1 recall@10  queries/s   dist/query   vs brute
+    10    0.7670    0.6807      29009          212     472.5x
+    20    0.8831    0.8186      19962          302     331.5x
+    40    0.9522    0.9174      12323          463     215.8x
+    80    0.9842    0.9713       7184          762     131.2x
+   160    0.9958    0.9928       4043         1296      77.1x
+   320    0.9989    0.9985       2225         2218      45.1x
+== M=8 efConstruction=400
+base 100000, queries 10000, M 8, efConstruction 400, heuristic neighbour selection
+build: 47.16 s, links 9.8 MB, 2688 distances per insert
+graph: 100000 nodes, degree min/avg/max 2/11.9/16, reachable 100000 (100.00%), without incoming links 0
+layers: L0=100000 L1=12564 L2=1496 L3=165 L4=28 L5=3
+    ef  recall@1 recall@10  queries/s   dist/query   vs brute
+    10    0.7672    0.6814      25759          212     470.8x
+    20    0.8810    0.8191      17236          303     330.2x
+    40    0.9522    0.9183      10538          465     214.9x
+    80    0.9845    0.9719       6151          766     130.5x
+   160    0.9965    0.9933       3465         1304      76.7x
+   320    0.9993    0.9988       1896         2232      44.8x
+== M=16 efConstruction=100
+base 100000, queries 10000, M 16, efConstruction 100, heuristic neighbour selection
+build: 23.97 s, links 16.1 MB, 1441 distances per insert
+graph: 100000 nodes, degree min/avg/max 1/17.8/32, reachable 100000 (100.00%), without incoming links 0
+layers: L0=100000 L1=6210 L2=354 L3=28 L4=1
+    ef  recall@1 recall@10  queries/s   dist/query   vs brute
+    10    0.8533    0.7798      18249          294     339.7x
+    20    0.9380    0.8938      11829          426     234.6x
+    40    0.9798    0.9613       7294          667     149.8x
+    80    0.9940    0.9880       4286         1102      90.7x
+   160    0.9971    0.9952       2460         1848      54.1x
+   320    0.9977    0.9967       1424         3079      32.5x
+== M=16 efConstruction=200
+base 100000, queries 10000, M 16, efConstruction 200, heuristic neighbour selection
+build: 42.82 s, links 16.1 MB, 2501 distances per insert
+graph: 100000 nodes, degree min/avg/max 1/19.8/32, reachable 100000 (100.00%), without incoming links 0
+layers: L0=100000 L1=6210 L2=354 L3=28 L4=1
+    ef  recall@1 recall@10  queries/s   dist/query   vs brute
+    10    0.8723    0.7933      21037          310     322.6x
+    20    0.9529    0.9070      13619          452     221.1x
+    40    0.9863    0.9709       8338          713     140.2x
+    80    0.9973    0.9934       4906         1183      84.5x
+   160    0.9996    0.9989       2823         1984      50.4x
+   320    1.0000    0.9999       1607         3298      30.3x
+== M=16 efConstruction=400
+base 100000, queries 10000, M 16, efConstruction 400, heuristic neighbour selection
+build: 73.63 s, links 16.1 MB, 4088 distances per insert
+graph: 100000 nodes, degree min/avg/max 3/20.8/32, reachable 100000 (100.00%), without incoming links 0
+layers: L0=100000 L1=6210 L2=354 L3=28 L4=1
+    ef  recall@1 recall@10  queries/s   dist/query   vs brute
+    10    0.8770    0.7971      16617          318     314.0x
+    20    0.9540    0.9088       9556          466     214.6x
+    40    0.9870    0.9728       6431          738     135.5x
+    80    0.9975    0.9940       3839         1228      81.5x
+   160    0.9997    0.9992       1317         2061      48.5x
+   320    1.0000    0.9999       1046         3424      29.2x
+== M=32 efConstruction=100
+base 100000, queries 10000, M 32, efConstruction 100, heuristic neighbour selection
+build: 30.70 s, links 28.9 MB, 1550 distances per insert
+graph: 100000 nodes, degree min/avg/max 1/21.0/64, reachable 100000 (100.00%), without incoming links 0
+layers: L0=100000 L1=3064 L2=87 L3=3
+    ef  recall@1 recall@10  queries/s   dist/query   vs brute
+    10    0.8846    0.8139      19207          349     286.8x
+    20    0.9536    0.9170      11775          507     197.3x
+    40    0.9870    0.9739       5789          796     125.6x
+    80    0.9972    0.9938       4523         1309      76.4x
+   160    0.9996    0.9988       2477         2169      46.1x
+   320    1.0000    0.9997       1426         3561      28.1x
+== M=32 efConstruction=200
+base 100000, queries 10000, M 32, efConstruction 200, heuristic neighbour selection
+build: 51.34 s, links 28.9 MB, 2878 distances per insert
+graph: 100000 nodes, degree min/avg/max 1/25.3/64, reachable 100000 (100.00%), without incoming links 0
+layers: L0=100000 L1=3064 L2=87 L3=3
+    ef  recall@1 recall@10  queries/s   dist/query   vs brute
+    10    0.9054    0.8392      13555          390     256.7x
+    20    0.9690    0.9351       8751          573     174.6x
+    40    0.9937    0.9831       5290          910     109.8x
+    80    0.9991    0.9969       3142         1502      66.6x
+   160    0.9999    0.9996       1477         2484      40.3x
+   320    1.0000    0.9999       1114         4047      24.7x
+== M=32 efConstruction=400
+base 100000, queries 10000, M 32, efConstruction 400, heuristic neighbour selection
+build: 90.52 s, links 28.9 MB, 5039 distances per insert
+graph: 100000 nodes, degree min/avg/max 3/28.8/64, reachable 100000 (100.00%), without incoming links 0
+layers: L0=100000 L1=3064 L2=87 L3=3
+    ef  recall@1 recall@10  queries/s   dist/query   vs brute
+    10    0.9190    0.8513      12536          421     237.4x
+    20    0.9768    0.9436       8072          626     159.7x
+    40    0.9957    0.9868       4866         1003      99.7x
+    80    0.9996    0.9979       2852         1661      60.2x
+   160    1.0000    0.9998       1681         2744      36.4x
+   320    1.0000    0.9999        968         4451      22.5x
+saved reports/sweep_M_efc_100000.csv

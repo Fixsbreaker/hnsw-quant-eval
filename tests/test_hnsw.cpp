@@ -82,6 +82,30 @@ int main() {
         for (size_t j = 0; j < k; ++j) CHECK(a[j].id == b[j].id);
     }
 
+    // Simple selection still works on uniform data, the heuristic is the default.
+    CHECK(graph.params().heuristic);
+    HnswParams simple_params{16, 100};
+    simple_params.heuristic = false;
+    HnswIndex simple(store, simple_params);
+    simple.build();
+    std::vector<std::vector<Neighbor>> res_simple;
+    for (size_t q = 0; q < queries.rows; ++q) res_simple.push_back(simple.search(queries.row(q), k, 100));
+    CHECK(recall_at_k(to_ids(res_simple, k), gt, k) >= 0.95);
+
+    // Clustered data: tight far-apart clusters are where keeping only the
+    // closest neighbours breaks the graph. The heuristic must keep it connected.
+    std::normal_distribution<float> noise(0.0f, 0.01f);
+    Matrix<float> clustered;
+    clustered.rows = 2000;
+    clustered.dim = 8;
+    for (size_t i = 0; i < clustered.rows; ++i)
+        for (size_t j = 0; j < clustered.dim; ++j)
+            clustered.data.push_back(float((i % 20) * 10 + (j == 0 ? i % 20 : 0)) + noise(rng));
+    VectorStore cstore = VectorStore::from_matrix(clustered);
+    HnswIndex cgraph(cstore, {8, 50});
+    cgraph.build();
+    CHECK(cgraph.stats().reachable == cstore.size());
+
     // A base vector finds itself.
     CHECK(graph.search(base.row(42), 1, 50)[0].id == 42);
 

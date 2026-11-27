@@ -27,6 +27,7 @@ struct HnswParams {
     size_t M = 16;                 // links per node (2 * M allowed on the bottom layer)
     size_t ef_construction = 200;  // candidate list size while inserting
     uint64_t seed = 100;           // random generator for node levels
+    bool heuristic = true;         // Malkov's neighbour selection; false keeps the M closest
 };
 
 // Hierarchical navigable small world graph (Malkov & Yashunin) over the

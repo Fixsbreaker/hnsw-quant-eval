@@ -143,7 +143,29 @@ std::vector<Neighbor> HnswIndex::search_layer(const float* q, uint32_t entry, si
 std::vector<uint32_t> HnswIndex::select_neighbors(const std::vector<Neighbor>& sorted,
                                                   size_t m) const {
     std::vector<uint32_t> out;
-    for (size_t i = 0; i < sorted.size() && out.size() < m; ++i) out.push_back(sorted[i].id);
+    if (!params_.heuristic) {
+        for (size_t i = 0; i < sorted.size() && out.size() < m; ++i) out.push_back(sorted[i].id);
+        return out;
+    }
+    // Keep a candidate only if it is closer to the base point than to every
+    // neighbour chosen so far. Links then point in different directions and
+    // clusters stay connected to each other (Malkov & Yashunin, algorithm 4).
+    const size_t dim = store_.dim();
+    uint64_t computed = 0;
+    for (const Neighbor& c : sorted) {
+        if (out.size() >= m) break;
+        const float* cv = store_.get(c.id);
+        bool keep = true;
+        for (uint32_t r : out) {
+            ++computed;
+            if (l2_sqr(cv, store_.get(r), dim) < c.dist) {
+                keep = false;
+                break;
+            }
+        }
+        if (keep) out.push_back(c.id);
+    }
+    distances_.fetch_add(computed, std::memory_order_relaxed);
     return out;
 }
 
