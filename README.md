@@ -116,6 +116,25 @@ Files: `reports/week4_single_layer_10k.txt`, `reports/week5_hnsw_{10k,100k}.txt`
 `reports/week6_heuristic_{10k,100k}.txt`, `reports/week6_sweep_100k.txt`,
 `reports/sweep_M_efc_100000.csv` and the CSV next to each.
 
+## Compression layer (SQ8)
+
+`hqe/quantizer.h` defines `Quantizer`, `DistanceComputer`, `CodeStore` and
+`search_codes` (exact scan over compressed codes). `FlatQuantizer` is the
+float32 baseline in the same interface, `SQ8Quantizer` is 8-bit scalar
+quantization (min/max or quantile bounds, distance computed on codes).
+
+```bash
+./build/test_quantizer && ./build/test_sq8
+# accuracy loss of SQ8 on exact search
+./build/sq8_eval --base data/sift/sift_base.fvecs --nbase 10000 \
+    --query data/sift/sift_query.fvecs --gt data/sift/gt_base10000_k100.ivecs
+# --bounds minmax|quantile|both|fixed --range 0:255, --save-gt FILE
+```
+
+MS MARCO text embeddings (bge-base-en-v1.5, 768d) are produced by
+`scripts/msmarco/` (see `requirements.txt` there); `check_fvecs` validates the
+output files.
+
 ## Layout
 
 ```
@@ -127,8 +146,11 @@ include/hqe/   public headers
   brute_force.h   exact k-NN search
   metrics.h       recall@k
   hnsw.h          HNSW graph index
+  quantizer.h     compression interface, CodeStore, search_codes
+  flat_quantizer.h  float32 baseline quantizer
+  sq8_quantizer.h   8-bit scalar quantization
 src/           implementation
-tools/         command line programs (sift_info, bf_eval, graph_eval)
+tools/         command line programs (sift_info, bf_eval, graph_eval, sq8_eval, check_fvecs)
 tests/         unit tests (ctest)
 scripts/       dataset download, parameter sweep
 reports/       saved outputs of the measurements
