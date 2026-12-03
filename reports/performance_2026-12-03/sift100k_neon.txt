@@ -1,0 +1,29 @@
+# date_utc: 2026-12-03T13:53:13Z
+# machine: arm64
+# os: macOS 15.6.1 (Darwin 24.6.0)
+# cpu: Apple M2 Pro
+# cores: 10 logical (6 performance + 4 efficiency)
+# memory: 16.0 GiB
+# compiler: Apple LLVM 14.0.3 (clang-1403.0.22.14.1)
+# flags:  -O3 -DNDEBUG; kernel=-march=native; HQE_SIMD=ON; config=Release; source_sha256=b0f2c06133ec79e0730ddc3d09f1e6dd7a287e2d39140ec16a7656f73aa605c5
+# repo_commit_at_build: 8fd56f51be41e8c75567d3126d138e43c1cffb65-dirty
+# repo_commit_at_run: 8fd56f51be41e8c75567d3126d138e43c1cffb65 (refs/heads/codex/syrym-performance-week8)
+# build_worktree: modified; HEAD alone does not identify these sources
+# seed: 100
+# load_avg_1_5_15m: 3.36 3.63 3.90
+# float_kernel: neon; int8_kernel: neon
+# base 100000, queries 1000, warmup 1, repeats 3, k 10
+# ground truth: computed in 0.3 s (all cores), saved to /Users/datkha/Documents/GitHub/hnsw-quant-eval/data/sift/gt_base100000_k100.ivecs
+# RSS: start 1.5 MB, after loading data 105.4 MB (store 51.2 MB)
+# SQ8: uint8, per-coordinate min/max, first min(base,100000) training rows; 12.8 MB codes + parameters
+# hnsw build 16.63 s, memory_bytes 16.1 MB, RSS growth during build 3.9 MB
+
+index         base     nq   ef   build s   rec@10    QPS 1t   p50 us   p95 us   p99 us     QPS mt   idx MB   RSS MB  peak MB
+bruteforce  100000    100    -      0.00   1.0000       937   1060.3   1198.2   1244.9       2614      0.0    105.5    105.6
+sq8_scan    100000    100    -      0.02   0.9870       668   1506.0   1590.8   1638.8       2058     12.8    135.2    135.3
+hnsw        100000   1000   10     16.63   0.7980     41616     23.5     35.8     43.0     174639     16.1    140.8    140.9
+hnsw        100000   1000   40     16.63   0.9677     16539     60.9     80.5     91.0      66943     16.1    141.3    141.4
+hnsw        100000   1000   80     16.63   0.9926      9146    114.5    148.8    167.0      36383     16.1    141.4    141.5
+# QPS 1t / p50..p99: one thread, best of 3 passes, latencies pooled over them; QPS mt: 4 threads, best of 3 passes
+# idx MB = HnswIndex::memory_bytes(); RSS/peak = whole process after the row
+# csv: work/results/sift100k_neon.csv

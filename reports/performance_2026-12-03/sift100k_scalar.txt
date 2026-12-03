@@ -1,0 +1,29 @@
+# date_utc: 2026-12-03T13:53:33Z
+# machine: arm64
+# os: macOS 15.6.1 (Darwin 24.6.0)
+# cpu: Apple M2 Pro
+# cores: 10 logical (6 performance + 4 efficiency)
+# memory: 16.0 GiB
+# compiler: Apple LLVM 14.0.3 (clang-1403.0.22.14.1)
+# flags:  -O3 -DNDEBUG; kernel=; HQE_SIMD=OFF; config=Release; source_sha256=b0f2c06133ec79e0730ddc3d09f1e6dd7a287e2d39140ec16a7656f73aa605c5
+# repo_commit_at_build: 8fd56f51be41e8c75567d3126d138e43c1cffb65-dirty
+# repo_commit_at_run: 8fd56f51be41e8c75567d3126d138e43c1cffb65 (refs/heads/codex/syrym-performance-week8)
+# build_worktree: modified; HEAD alone does not identify these sources
+# seed: 100
+# load_avg_1_5_15m: 3.12 3.56 3.87
+# float_kernel: scalar; int8_kernel: scalar
+# base 100000, queries 1000, warmup 1, repeats 3, k 10
+# ground truth: /Users/datkha/Documents/GitHub/hnsw-quant-eval/data/sift/gt_base100000_k100.ivecs
+# RSS: start 1.5 MB, after loading data 105.0 MB (store 51.2 MB)
+# SQ8: uint8, per-coordinate min/max, first min(base,100000) training rows; 12.8 MB codes + parameters
+# hnsw build 31.93 s, memory_bytes 16.1 MB, RSS growth during build 4.1 MB
+
+index         base     nq   ef   build s   rec@10    QPS 1t   p50 us   p95 us   p99 us     QPS mt   idx MB   RSS MB  peak MB
+bruteforce  100000    100    -      0.00   1.0000       166   6052.8   6394.0   6486.7        498      0.0    105.3    105.3
+sq8_scan    100000    100    -      0.02   0.9870       146   6885.7   7104.3   7236.9        448     12.8    134.9    135.0
+hnsw        100000   1000   10     31.93   0.7980     23840     42.2     60.8     72.1     102634     16.1    140.3    140.4
+hnsw        100000   1000   40     31.93   0.9677      9286    109.5    142.3    158.3      37905     16.1    141.3    141.4
+hnsw        100000   1000   80     31.93   0.9926      5292    195.1    254.2    279.9      22579     16.1    141.3    141.4
+# QPS 1t / p50..p99: one thread, best of 3 passes, latencies pooled over them; QPS mt: 4 threads, best of 3 passes
+# idx MB = HnswIndex::memory_bytes(); RSS/peak = whole process after the row
+# csv: work/results/sift100k_scalar.csv

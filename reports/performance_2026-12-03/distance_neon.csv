@@ -1,0 +1,57 @@
+# date_utc: 2026-12-03T13:53:05Z
+# machine: arm64
+# os: macOS 15.6.1 (Darwin 24.6.0)
+# cpu: Apple M2 Pro
+# cores: 10 logical (6 performance + 4 efficiency)
+# memory: 16.0 GiB
+# compiler: Apple LLVM 14.0.3 (clang-1403.0.22.14.1)
+# flags:  -O3 -DNDEBUG; kernel=-march=native; HQE_SIMD=ON; config=Release; source_sha256=b0f2c06133ec79e0730ddc3d09f1e6dd7a287e2d39140ec16a7656f73aa605c5
+# repo_commit_at_build: 8fd56f51be41e8c75567d3126d138e43c1cffb65-dirty
+# repo_commit_at_run: 8fd56f51be41e8c75567d3126d138e43c1cffb65 (refs/heads/codex/syrym-performance-week8)
+# build_worktree: modified; HEAD alone does not identify these sources
+# seed: 12345
+# load_avg_1_5_15m: 3.42 3.65 3.91
+# float_kernel: neon; signed_int8_kernel: neon; sq8_kernel: neon
+# Synthetic inputs; working-set budget is per representation, not identical vector count.
+# Seven repeats, one warmup; plain compiler loops vs selected kernels; no fast-math.
+set,dim,metric,implementation,median_ns,best_ns
+64KiB,128,float_l2,plain,73.748,62.371
+64KiB,128,float_l2,selected,7.243,7.203
+64KiB,128,float_ip,plain,53.410,53.219
+64KiB,128,float_ip,selected,6.591,6.503
+64KiB,128,signed_int8_l2,plain,14.252,13.899
+64KiB,128,signed_int8_l2,selected,5.352,5.045
+64KiB,128,signed_int8_ip,plain,40.019,39.802
+64KiB,128,signed_int8_ip,selected,6.411,6.348
+64KiB,128,sq8_adc,plain,67.468,66.807
+64KiB,128,sq8_adc,selected,13.689,13.400
+64KiB,768,float_l2,plain,575.772,572.254
+64KiB,768,float_l2,selected,40.382,39.613
+64KiB,768,float_ip,plain,564.945,559.485
+64KiB,768,float_ip,selected,40.116,39.831
+64KiB,768,signed_int8_l2,plain,73.216,72.152
+64KiB,768,signed_int8_l2,selected,30.574,30.396
+64KiB,768,signed_int8_ip,plain,241.357,238.704
+64KiB,768,signed_int8_ip,selected,33.805,32.966
+64KiB,768,sq8_adc,plain,608.940,599.485
+64KiB,768,sq8_adc,selected,79.222,77.732
+16MiB,128,float_l2,plain,61.535,60.518
+16MiB,128,float_l2,selected,10.088,9.306
+16MiB,128,float_ip,plain,54.831,54.116
+16MiB,128,float_ip,selected,10.015,9.293
+16MiB,128,signed_int8_l2,plain,14.404,13.908
+16MiB,128,signed_int8_l2,selected,5.097,5.019
+16MiB,128,signed_int8_ip,plain,40.773,40.019
+16MiB,128,signed_int8_ip,selected,6.943,6.563
+16MiB,128,sq8_adc,plain,67.173,66.041
+16MiB,128,sq8_adc,selected,13.595,13.501
+16MiB,768,float_l2,plain,582.227,579.101
+16MiB,768,float_l2,selected,60.653,58.868
+16MiB,768,float_ip,plain,570.621,566.725
+16MiB,768,float_ip,selected,60.956,57.602
+16MiB,768,signed_int8_l2,plain,75.018,73.259
+16MiB,768,signed_int8_l2,selected,33.409,32.225
+16MiB,768,signed_int8_ip,plain,244.714,243.524
+16MiB,768,signed_int8_ip,selected,35.684,34.464
+16MiB,768,sq8_adc,plain,607.021,605.864
+16MiB,768,sq8_adc,selected,80.740,79.587

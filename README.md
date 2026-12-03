@@ -59,7 +59,7 @@ and on the full base it is 1.0, so brute force is exact.
 Own implementation of HNSW (Malkov & Yashunin): layers with random levels
 (P(level >= l) = M^-l), greedy descent on the upper layers, search with a
 candidate list of size `ef` on the bottom layer, and the neighbour selection
-heuristic (algorithm 4 of the paper). Distances are the scalar L2 for now.
+heuristic (algorithm 4 of the paper). Distances use the selected float32 SIMD L2 kernel (or the scalar fallback).
 
 ```bash
 # build on the first 10k / 100k SIFT vectors and measure recall for several ef
@@ -116,6 +116,70 @@ Files: `reports/week4_single_layer_10k.txt`, `reports/week5_hnsw_{10k,100k}.txt`
 `reports/week6_heuristic_{10k,100k}.txt`, `reports/week6_sweep_100k.txt`,
 `reports/sweep_M_efc_100000.csv` and the CSV next to each.
 
+## Performance and SQ8
+
+The float32 L2/inner-product kernels and benchmark harness from `Syrym.zip`
+(weeks 3-6) are integrated. `Dias 2.zip` supplies the SQ8 quantizer/interface.
+SQ8 uses **uint8 codes, individual scales per coordinate and an unquantized
+float query**. Its `DistanceComputer` now calls the SIMD ADC kernel directly.
+The HNSW index still stores float32; compressed HNSW integration is a later task.
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j 4
+ctest --test-dir build --output-on-failure
+./build/distance_bench . > reports/kernels.csv
+./build/sift_bench --repo . --base 100000 --queries 1000 --bf-queries 100 \
+  --threads 4 --warmup 1 --repeats 3 --seed 100 --ef 10,40,80,160 --sq8 1 \
+  --csv reports/sift100k.csv
+# Full million, official ground truth (SQ8 scan is optional and expensive):
+./build/sift_bench --repo . --base 0 --queries 1000 --bf-queries 100 \
+  --threads 4 --seed 100 --ef 10,40,80,160 --csv reports/sift1m.csv
+# Build, test and compare scalar/SIMD sequentially; needs data/sift:
+./scripts/compare_performance.sh 100000 1000
+```
+
+Options:
+
+- `HQE_NATIVE=ON` (default): compile distance kernels for this build machine.
+  A resulting binary may require its instruction set. Disable for portable
+  builds, or pass explicit target flags on x86 to select AVX2/FMA.
+- `HQE_SIMD=OFF`: use ordinary compiler loops; useful as the comparison build.
+  Auto-vectorization by the compiler is still allowed. No global fast-math.
+- `HQE_BUILD_BENCHMARKS=OFF`: omit the macOS/Linux harness.
+
+Float32 supports NEON, AVX2/FMA, AVX-512F and scalar. Signed integer kernels
+support NEON, AVX2 and scalar, with int64 results and blockwise widening.
+SQ8 ADC supports NEON, AVX2/FMA and scalar. It respects per-coordinate scales;
+a raw integer dot product or unweighted L2 cannot substitute for this formula.
+Public contracts are in `include/hqe/distance.h`. Input arrays may be unaligned,
+any dimension including zero is supported. Quantizers/stores require positive
+dimensions and must remain trained and unchanged while their codes are used.
+
+The harness text logs record machine/compiler, flags, source fingerprint, seeds,
+warmup/repeats, QPS, p50/p95/p99, graph build time and memory. Multi-thread throughput
+is measured separately. CSV metadata lines start with `#`; for pandas use
+`read_csv(path, comment="#")`. Process RSS/peak includes data and temporary
+allocations; it is not the index size. HNSW `index_bytes` counts graph links,
+SQ8 counts code payload plus four parameter arrays, and float vector memory
+is reported separately in the text log.
+
+Microbenchmarks use synthetic data, one warmup and seven repeats; their
+primary statistic is median ns/distance. 64 KiB/16 MiB budgets are per
+representation, so float and byte rows do not use the same vector count.
+Search timings use three repeats and report both best and median QPS;
+latencies pool all timed passes. A 100-query scan is a quick validation,
+not enough for final p99 estimates. Compare search speed only at matched recall.
+
+If CMake is missing, install it in an environment (`python3 -m pip install
+cmake`); the comparison script can use `PYTHON=/path/to/environment/bin/python`.
+CMake binaries/tests can also be invoked through that environment. Dataset
+conversion additionally needs `h5py` and `numpy`.
+
+See `reports/syrym_progress_2026-12-03.md` for the comparison against the weekly
+plan and the actual validation results. Historical results earlier in this
+README remain the supplied M1 Pro scalar measurements.
+
 ## Layout
 
 ```
@@ -128,7 +192,8 @@ include/hqe/   public headers
   metrics.h       recall@k
   hnsw.h          HNSW graph index
 src/           implementation
-tools/         command line programs (sift_info, bf_eval, graph_eval)
+tools/         command line programs (sift_info, bf_eval, graph_eval, sq8_eval)
+benchmarks/    reproducible kernel and SIFT search measurements
 tests/         unit tests (ctest)
 scripts/       dataset download, parameter sweep
 reports/       saved outputs of the measurements

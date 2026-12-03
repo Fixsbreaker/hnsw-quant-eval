@@ -1,0 +1,13 @@
+Source state is identified by source_manifest.json and source_sha256 in the CSV files.
+Release NEON: cmake -DCMAKE_BUILD_TYPE=Release (HQE_SIMD=ON, HQE_NATIVE=ON).
+Release baseline: cmake -DCMAKE_BUILD_TYPE=Release -DHQE_SIMD=OFF -DHQE_NATIVE=OFF.
+ASan: cmake -DCMAKE_BUILD_TYPE=Debug -DHQE_NATIVE=OFF -DCMAKE_CXX_FLAGS="-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer".
+Then cmake --build BUILD -j 4 and ctest --test-dir BUILD --output-on-failure.
+
+build-neon/distance_bench REPO > distance_neon.csv
+build-neon/sift_bench --repo REPO --base 100000 --queries 1000 --bf-queries 100 --threads 4 --repeats 3 --warmup 1 --seed 100 --ef 10,40,80 --sq8 1 --gt REPO/data/sift/gt_base100000_k100.ivecs --csv sift100k_neon.csv
+build-scalar/sift_bench [same arguments] --csv sift100k_scalar.csv
+build-neon/sift_bench --repo REPO --base 0 --queries 1000 --bf-queries 100 --threads 4 --repeats 3 --warmup 1 --seed 100 --ef 10,40,80,160 --csv sift1m_neon.csv
+
+AVX2 correctness: c++ -arch x86_64 -std=c++17 -O3 -mavx2 -mfma -I REPO/include [kernel sources] REPO/tests/test_distance{,_int8,_sq8}.cpp, three separate executables; executed under Rosetta.
+AVX-512 compile-only: c++ -arch x86_64 -std=c++17 -O3 -mavx512f -I REPO/include -c REPO/src/distance.cpp.

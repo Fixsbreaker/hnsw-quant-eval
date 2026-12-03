@@ -1,0 +1,3 @@
+#pragma once
+#define HQE_BENCH_FLAGS R"hqe(@HQE_RECORDED_FLAGS@)hqe"
+#define HQE_BUILD_COMMIT "@HQE_BUILD_COMMIT@"

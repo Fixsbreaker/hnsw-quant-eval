@@ -1,0 +1,20 @@
+# date_utc: 2026-12-03T13:53:13Z
+# machine: arm64
+# os: macOS 15.6.1 (Darwin 24.6.0)
+# cpu: Apple M2 Pro
+# cores: 10 logical (6 performance + 4 efficiency)
+# memory: 16.0 GiB
+# compiler: Apple LLVM 14.0.3 (clang-1403.0.22.14.1)
+# flags:  -O3 -DNDEBUG; kernel=-march=native; HQE_SIMD=ON; config=Release; source_sha256=b0f2c06133ec79e0730ddc3d09f1e6dd7a287e2d39140ec16a7656f73aa605c5
+# repo_commit_at_build: 8fd56f51be41e8c75567d3126d138e43c1cffb65-dirty
+# repo_commit_at_run: 8fd56f51be41e8c75567d3126d138e43c1cffb65 (refs/heads/codex/syrym-performance-week8)
+# build_worktree: modified; HEAD alone does not identify these sources
+# seed: 100
+# load_avg_1_5_15m: 3.36 3.63 3.90
+# float_kernel: neon; int8_kernel: neon
+index,base,queries,M,efc,ef,build_s,recall10,qps_1t_best,qps_1t_median,p50_us,p95_us,p99_us,mean_us,max_us,threads,qps_mt_best,qps_mt_median,index_bytes,rss_bytes,peak_rss_bytes,footprint_bytes
+bruteforce,100000,100,0,0,0,0.000,1.0000,936.5,931.9,1060.3,1198.2,1244.9,1072.6,1300.7,4,2613.8,2569.3,0,105512960,105611264,54150400
+sq8_scan,100000,100,0,0,0,0.021,0.9870,667.9,659.5,1506.0,1590.8,1638.8,1511.2,1847.7,4,2058.1,2019.6,12802048,135217152,135299072,67159360
+hnsw,100000,1000,16,200,10,16.632,0.7980,41616.2,41465.4,23.5,35.8,43.0,24.3,73.3,4,174639.5,167104.1,16148324,140836864,140918784,72795520
+hnsw,100000,1000,16,200,40,16.632,0.9677,16539.2,16273.0,60.9,80.5,91.0,61.1,143.9,4,66943.2,63544.3,16148324,141344768,141426688,73319872
+hnsw,100000,1000,16,200,80,16.632,0.9926,9145.6,8695.5,114.5,148.8,167.0,113.6,217.5,4,36382.7,34782.6,16148324,141426688,141508608,73401792

@@ -1,0 +1,28 @@
+# date_utc: 2026-12-03T13:54:13Z
+# machine: arm64
+# os: macOS 15.6.1 (Darwin 24.6.0)
+# cpu: Apple M2 Pro
+# cores: 10 logical (6 performance + 4 efficiency)
+# memory: 16.0 GiB
+# compiler: Apple LLVM 14.0.3 (clang-1403.0.22.14.1)
+# flags:  -O3 -DNDEBUG; kernel=-march=native; HQE_SIMD=ON; config=Release; source_sha256=b0f2c06133ec79e0730ddc3d09f1e6dd7a287e2d39140ec16a7656f73aa605c5
+# repo_commit_at_build: 8fd56f51be41e8c75567d3126d138e43c1cffb65-dirty
+# repo_commit_at_run: 8fd56f51be41e8c75567d3126d138e43c1cffb65 (refs/heads/codex/syrym-performance-week8)
+# build_worktree: modified; HEAD alone does not identify these sources
+# seed: 100
+# load_avg_1_5_15m: 3.60 3.63 3.88
+# float_kernel: neon; int8_kernel: neon
+# base 1000000, queries 1000, warmup 1, repeats 3, k 10
+# ground truth: full-base official answers
+# RSS: start 1.5 MB, after loading data 514.5 MB (store 512.0 MB)
+# hnsw build 373.63 s, memory_bytes 161.6 MB, RSS growth during build 165.5 MB
+
+index         base     nq   ef   build s   rec@10    QPS 1t   p50 us   p95 us   p99 us     QPS mt   idx MB   RSS MB  peak MB
+bruteforce 1000000    100    -      0.00   1.0000        92  11010.7  11382.2  11512.5        228      0.0    514.7   1026.5
+hnsw       1000000   1000   10    373.63   0.6860     22860     44.8     67.0     80.7      85852    161.6    701.5   1026.5
+hnsw       1000000   1000   40    373.63   0.9194      8276    122.3    158.0    176.5      34311    161.6    701.6   1026.5
+hnsw       1000000   1000   80    373.63   0.9732      4818    214.8    266.7    290.5      19521    161.6    701.7   1026.5
+hnsw       1000000   1000  160    373.63   0.9933      2627    393.5    488.2    520.7      11036    161.6    705.7   1026.5
+# QPS 1t / p50..p99: one thread, best of 3 passes, latencies pooled over them; QPS mt: 4 threads, best of 3 passes
+# idx MB = HnswIndex::memory_bytes(); RSS/peak = whole process after the row
+# csv: work/results/sift1m_neon.csv

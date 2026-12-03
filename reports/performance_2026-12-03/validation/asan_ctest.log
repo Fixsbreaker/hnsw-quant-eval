@@ -1,0 +1,180 @@
+Start testing: Dec 03 18:51 +05
+----------------------------------------------------------
+1/11 Testing: test_bench_harness
+1/11 Test: test_bench_harness
+Command: "/Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan/test_bench_harness"
+Directory: /Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan
+"test_bench_harness" start time: Dec 03 18:51 +05
+Output:
+----------------------------------------------------------
+benchmark warmup/repeats, original answer order and percentiles: ok
+<end of output>
+Test time =   2.37 sec
+----------------------------------------------------------
+Test Passed.
+"test_bench_harness" end time: Dec 03 18:51 +05
+"test_bench_harness" time elapsed: 00:00:02
+----------------------------------------------------------
+
+2/11 Testing: test_brute_force
+2/11 Test: test_brute_force
+Command: "/Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan/test_brute_force"
+Directory: /Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan
+"test_brute_force" start time: Dec 03 18:51 +05
+Output:
+----------------------------------------------------------
+test_brute_force: ok
+<end of output>
+Test time =   0.85 sec
+----------------------------------------------------------
+Test Passed.
+"test_brute_force" end time: Dec 03 18:51 +05
+"test_brute_force" time elapsed: 00:00:00
+----------------------------------------------------------
+
+3/11 Testing: test_dataset
+3/11 Test: test_dataset
+Command: "/Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan/test_dataset"
+Directory: /Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan
+"test_dataset" start time: Dec 03 18:51 +05
+Output:
+----------------------------------------------------------
+test_dataset: ok
+<end of output>
+Test time =   1.18 sec
+----------------------------------------------------------
+Test Passed.
+"test_dataset" end time: Dec 03 18:51 +05
+"test_dataset" time elapsed: 00:00:01
+----------------------------------------------------------
+
+4/11 Testing: test_distance
+4/11 Test: test_distance
+Command: "/Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan/test_distance"
+Directory: /Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan
+"test_distance" start time: Dec 03 18:51 +05
+Output:
+----------------------------------------------------------
+float kernels: neon, 8248 reference checks
+<end of output>
+Test time =   1.23 sec
+----------------------------------------------------------
+Test Passed.
+"test_distance" end time: Dec 03 18:51 +05
+"test_distance" time elapsed: 00:00:01
+----------------------------------------------------------
+
+5/11 Testing: test_distance_int8
+5/11 Test: test_distance_int8
+Command: "/Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan/test_distance_int8"
+Directory: /Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan
+"test_distance_int8" start time: Dec 03 18:51 +05
+Output:
+----------------------------------------------------------
+signed int8 kernels: neon, exact reference checks passed
+<end of output>
+Test time =   0.67 sec
+----------------------------------------------------------
+Test Passed.
+"test_distance_int8" end time: Dec 03 18:51 +05
+"test_distance_int8" time elapsed: 00:00:00
+----------------------------------------------------------
+
+6/11 Testing: test_distance_sq8
+6/11 Test: test_distance_sq8
+Command: "/Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan/test_distance_sq8"
+Directory: /Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan
+"test_distance_sq8" start time: Dec 03 18:51 +05
+Output:
+----------------------------------------------------------
+SQ8 per-coordinate scales, byte endpoints, tails and zero scales: ok
+<end of output>
+Test time =   0.71 sec
+----------------------------------------------------------
+Test Passed.
+"test_distance_sq8" end time: Dec 03 18:51 +05
+"test_distance_sq8" time elapsed: 00:00:00
+----------------------------------------------------------
+
+7/11 Testing: test_hnsw
+7/11 Test: test_hnsw
+Command: "/Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan/test_hnsw"
+Directory: /Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan
+"test_hnsw" start time: Dec 03 18:51 +05
+Output:
+----------------------------------------------------------
+graph recall@10 = 1.000
+test_hnsw: ok
+<end of output>
+Test time =   2.05 sec
+----------------------------------------------------------
+Test Passed.
+"test_hnsw" end time: Dec 03 18:51 +05
+"test_hnsw" time elapsed: 00:00:02
+----------------------------------------------------------
+
+8/11 Testing: test_io
+8/11 Test: test_io
+Command: "/Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan/test_io"
+Directory: /Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan
+"test_io" start time: Dec 03 18:51 +05
+Output:
+----------------------------------------------------------
+test_io: ok
+<end of output>
+Test time =   0.65 sec
+----------------------------------------------------------
+Test Passed.
+"test_io" end time: Dec 03 18:51 +05
+"test_io" time elapsed: 00:00:00
+----------------------------------------------------------
+
+9/11 Testing: test_metrics
+9/11 Test: test_metrics
+Command: "/Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan/test_metrics"
+Directory: /Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan
+"test_metrics" start time: Dec 03 18:51 +05
+Output:
+----------------------------------------------------------
+test_metrics: ok
+<end of output>
+Test time =   0.73 sec
+----------------------------------------------------------
+Test Passed.
+"test_metrics" end time: Dec 03 18:51 +05
+"test_metrics" time elapsed: 00:00:00
+----------------------------------------------------------
+
+10/11 Testing: test_sq8
+10/11 Test: test_sq8
+Command: "/Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan/test_sq8"
+Directory: /Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan
+"test_sq8" start time: Dec 03 18:51 +05
+Output:
+----------------------------------------------------------
+test_sq8: ok
+<end of output>
+Test time =   1.03 sec
+----------------------------------------------------------
+Test Passed.
+"test_sq8" end time: Dec 03 18:51 +05
+"test_sq8" time elapsed: 00:00:01
+----------------------------------------------------------
+
+11/11 Testing: test_vector_store
+11/11 Test: test_vector_store
+Command: "/Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan/test_vector_store"
+Directory: /Users/datkha/Documents/Codex/2026-12-03/t/work/build-asan
+"test_vector_store" start time: Dec 03 18:51 +05
+Output:
+----------------------------------------------------------
+test_vector_store: ok
+<end of output>
+Test time =   1.21 sec
+----------------------------------------------------------
+Test Passed.
+"test_vector_store" end time: Dec 03 18:51 +05
+"test_vector_store" time elapsed: 00:00:01
+----------------------------------------------------------
+
+End testing: Dec 03 18:51 +05
